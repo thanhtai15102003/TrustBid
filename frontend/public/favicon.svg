@@ -1,0 +1,12 @@
+<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="36" height="36" rx="10" fill="url(#logo_grad)" />
+  <path d="M12 25L20 17" stroke="white" stroke-width="3" stroke-linecap="round" />
+  <path d="M16 13L24 21" stroke="white" stroke-width="6" stroke-linecap="round" />
+  <path d="M10 29H26" stroke="white" stroke-width="3" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="logo_grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ef4444" />
+      <stop offset="1" stop-color="#9f1239" />
+    </linearGradient>
+  </defs>
+</svg>

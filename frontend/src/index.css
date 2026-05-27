@@ -1,0 +1,115 @@
+/* Import Tailwind v4 */
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #ef4444;
+  --color-primary-hover: #dc2626;
+  --color-primary-dark: #b91c1c;
+  --color-primary-light: #fef2f2;
+  --color-accent: #f43f5e;
+  --color-accent-hover: #e11d48;
+  --color-page: #f8fafc;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: #1e293b;
+  }
+}
+
+/* ==========================================================================
+   CUSTOM CSS CHO HIỆU ỨNG NGÔI SAO VÀ ÁNH SÁNG (Dùng kèm với Tailwind)
+   ========================================================================== */
+
+/* 1. Lưới nền chấm bi chìm cho Hero Section */
+.hero-section-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(rgba(225, 29, 72, 0.1) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* 2. Tag trạng thái: Hiệu ứng nhịp đập và 2 ngôi sao nhỏ */
+.status-tag {
+    animation: pulse-glow 2s infinite;
+}
+.status-tag::before,
+.status-tag::after {
+    content: '✨';
+    position: absolute;
+    font-size: 14px;
+    animation: sparkle-star 2s infinite ease-in-out;
+    pointer-events: none;
+}
+.status-tag::before { top: -8px; left: -6px; animation-delay: 0s; }
+.status-tag::after { bottom: -8px; right: -6px; animation-delay: 1s; }
+
+/* 3. Hero Content: Lớp sao dày đặc bằng text-shadow */
+.hero-content {
+    overflow: hidden;
+}
+.hero-content::before {
+    content: '✨';
+    position: absolute;
+    color: rgba(244, 63, 94, 0.5);
+    font-size: 14px;
+    top: 10px; left: 10px;
+    text-shadow: 
+        120px 20px 0 rgba(244, 63, 94, 0.4),
+        280px 10px 0 rgba(244, 63, 94, 0.6),
+        50px 80px 0 rgba(244, 63, 94, 0.3),
+        200px 90px 0 rgba(244, 63, 94, 0.5),
+        330px 60px 0 rgba(244, 63, 94, 0.4);
+    animation: twinkle-magic 2s infinite alternate ease-in-out;
+    pointer-events: none;
+    z-index: 0;
+}
+.hero-content::after {
+    content: '✨';
+    position: absolute;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    top: 30px; left: 30px;
+    text-shadow: 
+        150px -10px 0 rgba(255, 255, 255, 0.5),
+        300px 70px 0 rgba(255, 255, 255, 0.6),
+        90px 30px 0 rgba(255, 255, 255, 0.4),
+        240px 10px 0 rgba(255, 255, 255, 0.7);
+    animation: twinkle-magic 3s infinite alternate-reverse ease-in-out;
+    pointer-events: none;
+    z-index: 0;
+}
+.hero-content > * {
+    position: relative;
+    z-index: 2; /* Đẩy chữ nổi lên trên lớp sao */
+}
+
+/* 4. Banner bên phải: Luồng sáng chéo */
+.hero-side::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* 5. Khai báo các Animation Keyframes */
+@keyframes sparkle-star {
+    0%, 100% { transform: scale(0.5); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; filter: drop-shadow(0 0 3px rgba(244, 63, 94, 0.8)); }
+}
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 8px rgba(244, 63, 94, 0.15); }
+    50% { box-shadow: 0 0 16px rgba(244, 63, 94, 0.4); }
+}
+@keyframes twinkle-magic {
+    0% { opacity: 0.2; transform: scale(0.8) rotate(-10deg); }
+    100% { opacity: 1; transform: scale(1.2) rotate(10deg); filter: drop-shadow(0 0 2px rgba(244, 63, 94, 0.8)); }
+}
