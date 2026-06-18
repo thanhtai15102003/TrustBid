@@ -1,7 +1,7 @@
 import React from 'react';
-import { Clock } from 'lucide-react';
+import { Clock, Gavel } from 'lucide-react';
 
-const ProductCard = ({ image, countdown, title, price, startTime }) => {
+const ProductCard = ({ image, countdown, title, price, startTime, bidsCount = 0 }) => {
   return (
     <article className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col group">
       {/* Image & Tag */}
@@ -25,13 +25,18 @@ const ProductCard = ({ image, countdown, title, price, startTime }) => {
             <span className="font-bold text-slate-800">{price} coin</span>
           </div>
           <div className="flex justify-between items-center text-xs">
-            <span className="text-slate-500 font-medium">Thời gian bắt đầu:</span>
+            <span className="text-slate-500 font-medium">Dự kiến kết thúc:</span>
             <span className="font-bold text-slate-800">{startTime}</span>
+          </div>
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-slate-500 font-medium">Lượt ra giá:</span>
+            <span className="font-bold text-primary">{bidsCount} lượt</span>
           </div>
         </div>
         
-        <button className="w-full bg-accent hover:bg-accent-hover text-white py-2.5 rounded-lg font-bold text-[13px] tracking-wide transition-all hover:shadow-md hover:-translate-y-0.5">
-          ĐĂNG KÝ NGAY
+        <button className="w-full bg-accent hover:bg-accent-hover text-white py-2.5 rounded-lg font-bold text-[13px] tracking-wide transition-all hover:shadow-[0_4px_12px_rgba(244,63,94,0.3)] hover:-translate-y-0.5 flex items-center justify-center gap-2 group/btn">
+          <Gavel size={16} strokeWidth={2.5} className="group-hover/btn:-rotate-12 transition-transform duration-300" />
+          RA GIÁ NGAY
         </button>
       </div>
     </article>

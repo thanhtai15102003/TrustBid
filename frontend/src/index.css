@@ -12,6 +12,9 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: var(--color-page);
     color: #1e293b;

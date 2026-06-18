@@ -8,6 +8,16 @@ require('dotenv').config();
 require('./config/db');
 
 const authRoutes = require('./routes/user/auth.route');
+const kycRoutes = require('./routes/user/kyc.route');
+const userRoutes = require('./routes/user/user.route');
+const auctionRoutes = require('./routes/user/auction.route');
+const aiRoutes = require('./routes/user/ai.route');
+const categoryRoutes = require('./routes/category.route');
+const adminUserRoutes = require('./routes/admin/admin.user.route');
+const adminCategoryRoutes = require('./routes/admin/admin.category.route');
+const adminAuctionRoutes = require('./routes/admin/admin.auction.route');
+
+const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
@@ -29,9 +39,19 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Cung cấp quyền truy cập tĩnh tới thư mục uploads (để font-end hiển thị ảnh)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
 // Khai báo các API Route
 app.use('/api/auth', authRoutes);
-
+app.use('/api/kyc', kycRoutes);
+app.use('/api/user', userRoutes);
+app.use('/api/user/auction', auctionRoutes);
+app.use('/api/user/ai', aiRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/admin/users', adminUserRoutes);
+app.use('/api/admin/categories', adminCategoryRoutes);
+app.use('/api/admin/auctions', adminAuctionRoutes);
 
 // Định nghĩa một route kiểm tra sức khỏe server (Health Check)
 app.get('/api/health', (req, res) => {

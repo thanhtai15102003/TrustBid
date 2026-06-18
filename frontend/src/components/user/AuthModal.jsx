@@ -1,15 +1,128 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, X } from 'lucide-react';
 
-const AuthModal = ({ isOpen, onClose, initialView }) => {
+const AuthModal = ({ isOpen, onClose, initialView, onForgotPwd, onRegisterSuccess }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [showLoginPwd, setShowLoginPwd] = useState(false);
   const [showRegPwd, setShowRegPwd] = useState(false);
   const [showRegConfirmPwd, setShowRegConfirmPwd] = useState(false);
 
+  // State Đăng nhập
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  // State Đăng ký
+  const [regName, setRegName] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regConfirmPassword, setRegConfirmPassword] = useState('');
+  const [regError, setRegError] = useState('');
+  const [isRegLoading, setIsRegLoading] = useState(false);
+
   useEffect(() => {
     setIsLogin(initialView === 'login');
+    setLoginError(''); // Xóa lỗi cũ khi mở lại modal
+    setRegError('');
+    if (!isOpen) {
+      setLoginEmail('');
+      setLoginPassword('');
+      setRegName('');
+      setRegPhone('');
+      setRegEmail('');
+      setRegPassword('');
+      setRegConfirmPassword('');
+      setShowLoginPwd(false);
+      setShowRegPwd(false);
+      setShowRegConfirmPwd(false);
+    }
   }, [initialView, isOpen]);
+
+  // Xử lý gọi API Đăng nhập
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: loginEmail, mat_khau: loginPassword }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.status === 'success') {
+        // Lưu dữ liệu đăng nhập
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        
+        // Gửi sự kiện để Navbar nhận diện thay đổi
+        window.dispatchEvent(new Event('storage'));
+        
+        onClose(); // Đóng Modal thành công
+        
+        // Tự động chuyển hướng nếu là ADMIN
+        if (data.data.user.vai_tro === 'ADMIN' || data.data.user.vai_tro === 'admin') {
+          window.location.href = '/admin/dashboard';
+        }
+      } else {
+        setLoginError(data.message || 'Đăng nhập thất bại!');
+      }
+    } catch (error) {
+      setLoginError('Lỗi máy chủ! Vui lòng kiểm tra lại kết nối.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Xử lý gọi API Đăng ký
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setRegError('');
+
+    if (regPassword !== regConfirmPassword) {
+      return setRegError('Mật khẩu xác nhận không khớp!');
+    }
+
+    if (regPassword.length < 6) {
+      return setRegError('Mật khẩu phải chứa ít nhất 6 ký tự!');
+    }
+
+    setIsRegLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: regEmail,
+          mat_khau: regPassword,
+          ho_ten: regName,
+          so_dien_thoai: regPhone,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.status === 'success') {
+        // Mở modal OTP với email vừa đăng ký
+        if (onRegisterSuccess) {
+          onRegisterSuccess(regEmail);
+        }
+        onClose(); // Đóng Modal đăng ký/đăng nhập
+      } else {
+        setRegError(data.message || 'Đăng ký thất bại!');
+      }
+    } catch (error) {
+      setRegError('Lỗi máy chủ! Vui lòng kiểm tra lại kết nối.');
+    } finally {
+      setIsRegLoading(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -44,11 +157,20 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                 <p className="text-[15px] text-slate-500">Chào mừng bạn quay lại TrustBid</p>
               </div>
 
-              <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
+              <form className="flex flex-col gap-5" onSubmit={handleLogin} autoComplete="off">
+                {loginError && (
+                  <div className="p-3 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl font-medium text-center">
+                    {loginError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-2 uppercase tracking-wide">Email</label>
                   <input 
                     type="email" 
+                    autoComplete="off"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    required
                     placeholder="Nhập email của bạn" 
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-[15px] font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal" 
                   />
@@ -56,11 +178,15 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-[13px] font-bold text-slate-700 uppercase tracking-wide">Mật khẩu</label>
-                    <a href="#" className="text-[13px] font-bold text-primary hover:text-primary-hover transition-colors">Quên mật khẩu?</a>
+                    <a href="#" onClick={(e) => { e.preventDefault(); if (onForgotPwd) onForgotPwd(); }} className="text-[13px] font-bold text-primary hover:text-primary-hover transition-colors">Quên mật khẩu?</a>
                   </div>
                   <div className="relative">
                     <input 
                       type={showLoginPwd ? "text" : "password"} 
+                      autoComplete="new-password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      required
                       placeholder="••••••••" 
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-[15px] font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal pr-12" 
                     />
@@ -78,8 +204,12 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                   </div>
                 </div>
                 
-                <button type="submit" className="w-full bg-primary hover:bg-primary-hover text-white py-3.5 rounded-xl font-bold text-[15px] mt-2 transition-all hover:shadow-[0_8px_20px_-6px_rgba(239,68,68,0.4)] hover:-translate-y-0.5">
-                  ĐĂNG NHẬP
+                <button 
+                  type="submit" 
+                  disabled={isLoading}
+                  className={`w-full ${isLoading ? 'bg-slate-400 cursor-not-allowed' : 'bg-primary hover:bg-primary-hover hover:shadow-[0_8px_20px_-6px_rgba(239,68,68,0.4)] hover:-translate-y-0.5'} text-white py-3.5 rounded-xl font-bold text-[15px] mt-2 transition-all`}
+                >
+                  {isLoading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
                 </button>
               </form>
 
@@ -98,11 +228,20 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                 <p className="text-[15px] text-slate-500">Tạo tài khoản để tham gia đấu giá</p>
               </div>
 
-              <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
+              <form className="flex flex-col gap-4" onSubmit={handleRegister} autoComplete="off">
+                {regError && (
+                  <div className="p-3 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl font-medium text-center">
+                    {regError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Họ và Tên</label>
                   <input 
                     type="text" 
+                    autoComplete="off"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    required
                     placeholder="Nguyễn Văn A" 
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal" 
                   />
@@ -113,6 +252,10 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                     <label className="block text-[13px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Số điện thoại *</label>
                     <input 
                       type="tel" 
+                      autoComplete="off"
+                      value={regPhone}
+                      onChange={(e) => setRegPhone(e.target.value)}
+                      required
                       placeholder="0901234567" 
                       className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal" 
                     />
@@ -121,6 +264,10 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                     <label className="block text-[13px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Email</label>
                     <input 
                       type="email" 
+                      autoComplete="off"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      required
                       placeholder="Email của bạn" 
                       className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal" 
                     />
@@ -134,6 +281,10 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                     <div className="relative">
                       <input 
                         type={showRegPwd ? "text" : "password"} 
+                        autoComplete="new-password"
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        required
                         placeholder="••••••••" 
                         className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal pr-10" 
                       />
@@ -155,6 +306,10 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                     <div className="relative">
                       <input 
                         type={showRegConfirmPwd ? "text" : "password"} 
+                        autoComplete="new-password"
+                        value={regConfirmPassword}
+                        onChange={(e) => setRegConfirmPassword(e.target.value)}
+                        required
                         placeholder="••••••••" 
                         className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal pr-10" 
                       />
@@ -173,8 +328,12 @@ const AuthModal = ({ isOpen, onClose, initialView }) => {
                   </div>
                 </div>
                 
-                <button type="submit" className="w-full bg-accent hover:bg-accent-hover text-white py-3.5 rounded-xl font-bold text-[15px] mt-3 transition-all hover:shadow-[0_8px_20px_-6px_rgba(244,63,94,0.4)] hover:-translate-y-0.5">
-                  TẠO TÀI KHOẢN
+                <button 
+                  type="submit" 
+                  disabled={isRegLoading}
+                  className={`w-full ${isRegLoading ? 'bg-slate-400 cursor-not-allowed' : 'bg-accent hover:bg-accent-hover hover:shadow-[0_8px_20px_-6px_rgba(244,63,94,0.4)] hover:-translate-y-0.5'} text-white py-3.5 rounded-xl font-bold text-[15px] mt-3 transition-all`}
+                >
+                  {isRegLoading ? 'ĐANG TẠO...' : 'TẠO TÀI KHOẢN'}
                 </button>
               </form>
 
